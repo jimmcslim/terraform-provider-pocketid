@@ -102,7 +102,7 @@ Users sign in with passkeys, so they register one themselves in Pocket ID, for e
 | `pocketid_application_config` | `pocketid_application_config` |
 | `pocketid_client` | `pocketid_client`, `pocketid_clients` |
 | `pocketid_group` | `pocketid_group`, `pocketid_groups` |
-| `pocketid_ldap_sync` | |
+| `pocketid_ldap_sync` (deprecated) | |
 | `pocketid_one_time_access_token` | |
 | `pocketid_scim_service_provider` | |
 | `pocketid_user` | `pocketid_user`, `pocketid_users` |

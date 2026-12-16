@@ -3,10 +3,13 @@
 page_title: "pocketid_ldap_sync Resource - Pocket ID"
 subcategory: ""
 description: |-
+  ~> Deprecated: Pocket ID already syncs LDAP every hour, so this resource will be removed in the next major version. Removing it from the configuration leaves Pocket ID unchanged.
   Triggers an LDAP synchronization in Pocket ID. This is an action resource: applying it runs a sync, and changing triggers forces a new sync (the resource is recreated). LDAP must be enabled in the application configuration, otherwise the sync — and the apply — fails.
 ---
 
 # pocketid_ldap_sync (Resource)
+
+~> **Deprecated:** Pocket ID already syncs LDAP every hour, so this resource will be removed in the next major version. Removing it from the configuration leaves Pocket ID unchanged.
 
 Triggers an LDAP synchronization in Pocket ID. This is an action resource: applying it runs a sync, and changing `triggers` forces a new sync (the resource is recreated). LDAP must be enabled in the application configuration, otherwise the sync — and the apply — fails.
 
