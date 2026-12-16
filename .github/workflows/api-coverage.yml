@@ -58,7 +58,7 @@ jobs:
         run: |
           # The issue is recognised by its title and by being opened by this workflow, so an issue someone else opens with the same title isn't overwritten
           # A closed issue is replaced by a new one
-          number=$(gh issue list --state open --author app/github-actions --limit 500 --json number,title --jq 'map(select(.title == env.TITLE))[0].number // empty')
+          number=$(gh issue list --state open --author "github-actions[bot]" --limit 500 --json number,title --jq 'map(select(.title == env.TITLE))[0].number // empty')
           if [ -z "$number" ]; then
             # Pin the new issue so it stays at the top of the issue list
             url=$(gh issue create --title "$TITLE" --body-file "$RUNNER_TEMP/report.md")
