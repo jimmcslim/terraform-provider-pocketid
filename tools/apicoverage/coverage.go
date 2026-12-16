@@ -83,6 +83,7 @@ var mappings = map[string]mapping{
 		},
 		renamed: map[string]string{
 			"id":                              "client_id",
+			"isGroupRestricted":               "allowed_user_groups",
 			"credentials.federatedIdentities": "federated_identities",
 			"allowedUserGroups.userGroupIds":  "allowed_user_groups",
 			"secret.secret":                   "client_secret",
@@ -139,6 +140,7 @@ var mappings = map[string]mapping{
 		routes: []string{"GET /api/admin/clients/{id}"},
 		renamed: map[string]string{
 			"allowedUserGroups.id":            "allowed_user_groups",
+			"isGroupRestricted":               "allowed_user_groups",
 			"credentials.federatedIdentities": "federated_identities",
 		},
 		// A group only needs its id, since the group data source reads the rest, pkceSupported only tells the admin UI to suggest PKCE, and the secrets never include their value
@@ -149,12 +151,13 @@ var mappings = map[string]mapping{
 		renamed: map[string]string{
 			"data":                                 "clients",
 			"data.allowedUserGroups.id":            "clients.allowed_user_groups",
+			"data.isGroupRestricted":               "clients.allowed_user_groups",
 			"data.credentials.federatedIdentities": "clients.federated_identities",
 		},
 		unsupported: []string{"pagination", "data.allowedUserGroups", "data.pkceSupported", "data.credentials.secrets"},
 	},
 	"data.pocketid_group": {
-		// The data source searches the list today, but only the group itself returns all of its properties
+		// The data source finds the group in the list, then reads the group itself for the properties the list leaves out
 		routes:  []string{"GET /api/admin/user-groups/{id}"},
 		renamed: map[string]string{"users.id": "users", "allowedClients.id": "allowed_clients"},
 		// A member or client only needs its id, since their own data sources read the rest

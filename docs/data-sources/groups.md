@@ -75,6 +75,7 @@ output "group_names" {
 Read-Only:
 
 - `created_at` (String) The creation time of the group in RFC3339 format.
+- `custom_claims` (Map of String) Custom claims of the group, as a map of claim name to value.
 - `friendly_name` (String) The friendly display name of the group.
 - `id` (String) The ID of the group.
 - `ldap_id` (String) The LDAP identifier of the group, if it is synced from LDAP. Null for groups not managed by LDAP.

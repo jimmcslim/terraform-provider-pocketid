@@ -47,6 +47,7 @@ type userModel struct {
 	Disabled      types.Bool   `tfsdk:"disabled"`
 	LdapID        types.String `tfsdk:"ldap_id"`
 	Groups        types.Set    `tfsdk:"groups"`
+	CustomClaims  types.Map    `tfsdk:"custom_claims"`
 }
 
 // Metadata returns the data source type name.
@@ -111,6 +112,11 @@ func (d *usersDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, 
 						},
 						"groups": schema.SetAttribute{
 							Description: "List of group IDs the user belongs to.",
+							Computed:    true,
+							ElementType: types.StringType,
+						},
+						"custom_claims": schema.MapAttribute{
+							Description: "Custom claims of the user, as a map of claim name to value.",
 							Computed:    true,
 							ElementType: types.StringType,
 						},
@@ -198,6 +204,10 @@ func (d *usersDataSource) Read(ctx context.Context, req datasource.ReadRequest, 
 		} else {
 			userState.Groups = types.SetNull(types.StringType)
 		}
+
+		claims, diags := customClaimsMap(ctx, userResp.CustomClaims)
+		resp.Diagnostics.Append(diags...)
+		userState.CustomClaims = claims
 
 		state.Users = append(state.Users, userState)
 	}

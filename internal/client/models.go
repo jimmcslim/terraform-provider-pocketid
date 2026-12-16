@@ -25,6 +25,7 @@ type PaginatedResponse[T any] struct {
 type OIDCClient struct {
 	ID                                  string                `json:"id,omitempty"`
 	Name                                string                `json:"name"`
+	ClientType                          string                `json:"clientType,omitempty"`
 	HasLogo                             bool                  `json:"hasLogo,omitempty"`
 	CallbackURLs                        []string              `json:"callbackURLs"`
 	LogoutCallbackURLs                  []string              `json:"logoutCallbackURLs,omitempty"`
@@ -163,20 +164,24 @@ type UpdateUserGroupsRequest struct {
 
 // UserGroup represents a user group in Pocket ID
 type UserGroup struct {
-	ID           string        `json:"id,omitempty"`
-	Name         string        `json:"name"`
-	FriendlyName string        `json:"friendlyName"`
-	Users        []User        `json:"users,omitempty"`
-	UserCount    int           `json:"userCount,omitempty"`
-	CustomClaims []CustomClaim `json:"customClaims,omitempty"`
-	LdapID       *string       `json:"ldapId,omitempty"`
-	CreatedAt    string        `json:"createdAt,omitempty"`
+	ID             string        `json:"id,omitempty"`
+	Name           string        `json:"name"`
+	FriendlyName   string        `json:"friendlyName"`
+	Users          []User        `json:"users,omitempty"`
+	AllowedClients []OIDCClient  `json:"allowedClients,omitempty"`
+	UserCount      int           `json:"userCount,omitempty"`
+	CustomClaims   []CustomClaim `json:"customClaims,omitempty"`
+	LdapID         *string       `json:"ldapId,omitempty"`
+	CreatedAt      string        `json:"createdAt,omitempty"`
+	Notes          string        `json:"notes"`
 }
 
 // UserGroupCreateRequest represents a request to create or update a user group
+// Nil notes are left out of the request, so Pocket ID keeps the current notes on update
 type UserGroupCreateRequest struct {
-	Name         string `json:"name"`
-	FriendlyName string `json:"friendlyName"`
+	Name         string  `json:"name"`
+	FriendlyName string  `json:"friendlyName"`
+	Notes        *string `json:"notes,omitempty"`
 }
 
 // CustomClaim represents a custom claim for users or groups
@@ -211,6 +216,7 @@ type ScimServiceProvider struct {
 	Endpoint       string  `json:"endpoint"`
 	HasToken       bool    `json:"hasToken"`
 	SkipCertVerify bool    `json:"skipCertVerify"`
+	SkipGroups     bool    `json:"skipGroups"`
 	Disabled       bool    `json:"disabled"`
 	LastSyncedAt   *string `json:"lastSyncedAt"`
 	CreatedAt      string  `json:"createdAt"`
@@ -223,6 +229,7 @@ type ScimServiceProviderCreateRequest struct {
 	Token          string `json:"token"`
 	ClientID       string `json:"clientId"`
 	SkipCertVerify bool   `json:"skipCertVerify"`
+	SkipGroups     bool   `json:"skipGroups"`
 	Disabled       bool   `json:"disabled"`
 }
 

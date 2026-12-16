@@ -52,6 +52,7 @@ output "scim_service_provider_id" {
 
 - `disabled` (Boolean) Whether synchronization to the SCIM endpoint is paused.
 - `skip_cert_verify` (Boolean) Whether to skip verifying the TLS certificate of the SCIM endpoint.
+- `skip_groups` (Boolean) Whether to sync only users and leave out groups, for a SCIM endpoint that only accepts users.
 - `token` (String, Sensitive) The bearer token used to authenticate against the SCIM endpoint. Pocket ID never returns it, so a token changed outside Terraform isn't detected, and an imported resource only gets one after the next apply.
 
 ### Read-Only

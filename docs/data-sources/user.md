@@ -64,6 +64,7 @@ output "admin_user_id" {
 
 ### Read-Only
 
+- `custom_claims` (Map of String) Custom claims of the user, as a map of claim name to value.
 - `disabled` (Boolean) Whether the user account is disabled.
 - `display_name` (String) The display name of the user.
 - `email` (String) The email address of the user.

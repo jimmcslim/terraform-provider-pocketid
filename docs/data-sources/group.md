@@ -52,6 +52,10 @@ output "developers_group_info" {
 
 ### Read-Only
 
+- `allowed_clients` (Set of String) IDs of the OIDC clients the group is allowed to use.
 - `created_at` (String) The creation time of the group in RFC3339 format.
+- `custom_claims` (Map of String) Custom claims of the group, as a map of claim name to value.
 - `friendly_name` (String) The friendly display name of the group.
 - `ldap_id` (String) The LDAP identifier of the group, if it is synced from LDAP. Null for groups not managed by LDAP.
+- `notes` (String) Notes about the group, which only admins see.
+- `users` (Set of String) IDs of the users in the group.

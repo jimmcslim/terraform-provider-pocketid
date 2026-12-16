@@ -6,6 +6,7 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/datasource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 
@@ -30,11 +31,15 @@ type groupDataSource struct {
 
 // groupDataSourceModel describes the data source data model.
 type groupDataSourceModel struct {
-	ID           types.String `tfsdk:"id"`
-	Name         types.String `tfsdk:"name"`
-	FriendlyName types.String `tfsdk:"friendly_name"`
-	LdapID       types.String `tfsdk:"ldap_id"`
-	CreatedAt    types.String `tfsdk:"created_at"`
+	ID             types.String `tfsdk:"id"`
+	Name           types.String `tfsdk:"name"`
+	FriendlyName   types.String `tfsdk:"friendly_name"`
+	LdapID         types.String `tfsdk:"ldap_id"`
+	CreatedAt      types.String `tfsdk:"created_at"`
+	Notes          types.String `tfsdk:"notes"`
+	CustomClaims   types.Map    `tfsdk:"custom_claims"`
+	Users          types.Set    `tfsdk:"users"`
+	AllowedClients types.Set    `tfsdk:"allowed_clients"`
 }
 
 // Metadata returns the data source type name.
@@ -69,6 +74,25 @@ func (d *groupDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, 
 			"created_at": schema.StringAttribute{
 				Description: "The creation time of the group in RFC3339 format.",
 				Computed:    true,
+			},
+			"notes": schema.StringAttribute{
+				Description: "Notes about the group, which only admins see.",
+				Computed:    true,
+			},
+			"custom_claims": schema.MapAttribute{
+				Description: "Custom claims of the group, as a map of claim name to value.",
+				Computed:    true,
+				ElementType: types.StringType,
+			},
+			"users": schema.SetAttribute{
+				Description: "IDs of the users in the group.",
+				Computed:    true,
+				ElementType: types.StringType,
+			},
+			"allowed_clients": schema.SetAttribute{
+				Description: "IDs of the OIDC clients the group is allowed to use.",
+				Computed:    true,
+				ElementType: types.StringType,
 			},
 		},
 	}
@@ -153,6 +177,13 @@ func (d *groupDataSource) Read(ctx context.Context, req datasource.ReadRequest, 
 		"friendly_name": foundGroup.FriendlyName,
 	})
 
+	// Read the group itself, since the list leaves out its notes, members and allowed clients
+	foundGroup, err = d.client.GetUserGroup(ctx, foundGroup.ID)
+	if err != nil {
+		resp.Diagnostics.AddError("Unable to Read Group", err.Error())
+		return
+	}
+
 	// Map response body to model
 	data.ID = types.StringValue(foundGroup.ID)
 	data.Name = types.StringValue(foundGroup.Name)
@@ -167,6 +198,25 @@ func (d *groupDataSource) Read(ctx context.Context, req datasource.ReadRequest, 
 	} else {
 		data.CreatedAt = types.StringNull()
 	}
+	data.Notes = types.StringValue(foundGroup.Notes)
+
+	var diags diag.Diagnostics
+	data.CustomClaims, diags = customClaimsMap(ctx, foundGroup.CustomClaims)
+	resp.Diagnostics.Append(diags...)
+
+	// Members and allowed clients only need their IDs, since their own data sources read the rest
+	userIDs := make([]string, 0, len(foundGroup.Users))
+	for _, user := range foundGroup.Users {
+		userIDs = append(userIDs, user.ID)
+	}
+	data.Users, diags = types.SetValueFrom(ctx, types.StringType, userIDs)
+	resp.Diagnostics.Append(diags...)
+	clientIDs := make([]string, 0, len(foundGroup.AllowedClients))
+	for _, c := range foundGroup.AllowedClients {
+		clientIDs = append(clientIDs, c.ID)
+	}
+	data.AllowedClients, diags = types.SetValueFrom(ctx, types.StringType, clientIDs)
+	resp.Diagnostics.Append(diags...)
 
 	// Save data into Terraform state
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)

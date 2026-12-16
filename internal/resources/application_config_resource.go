@@ -89,6 +89,17 @@ type applicationConfigModel struct {
 	LdapSoftDeleteUsers                types.String `tfsdk:"ldap_soft_delete_users"`
 	LdapAllowProfilePictureOverride    types.String `tfsdk:"ldap_allow_profile_picture_override"`
 
+	Appearance                      types.String `tfsdk:"appearance"`
+	EmailLoginCodes                 types.String `tfsdk:"email_login_codes"`
+	EmailLoginCodesForAdmins        types.String `tfsdk:"email_login_codes_for_admins"`
+	DeviceLoginEnabled              types.String `tfsdk:"device_login_enabled"`
+	WebauthnUserVerification        types.String `tfsdk:"webauthn_user_verification"`
+	WebauthnAllowSyncedPasskeys     types.String `tfsdk:"webauthn_allow_synced_passkeys"`
+	WebauthnAuthenticatorAttachment types.String `tfsdk:"webauthn_authenticator_attachment"`
+	WebauthnAttestation             types.String `tfsdk:"webauthn_attestation"`
+	CIMDURLAllowlist                types.String `tfsdk:"cimd_url_allowlist"`
+	AutoCreateClientSecret          types.String `tfsdk:"auto_create_client_secret"`
+
 	// Images
 	Logo                  types.Object `tfsdk:"logo"`
 	DarkLogo              types.Object `tfsdk:"dark_logo"`
@@ -143,6 +154,17 @@ func (m *applicationConfigModel) fields() map[string]*types.String {
 		"ldapAdminGroupName":                 &m.LdapAdminGroupName,
 		"ldapSoftDeleteUsers":                &m.LdapSoftDeleteUsers,
 		"ldapAllowProfilePictureOverride":    &m.LdapAllowProfilePictureOverride,
+
+		"appearance":                      &m.Appearance,
+		"emailLoginCodes":                 &m.EmailLoginCodes,
+		"emailLoginCodesForAdmins":        &m.EmailLoginCodesForAdmins,
+		"deviceLoginEnabled":              &m.DeviceLoginEnabled,
+		"webauthnUserVerification":        &m.WebauthnUserVerification,
+		"webauthnAllowSyncedPasskeys":     &m.WebauthnAllowSyncedPasskeys,
+		"webauthnAuthenticatorAttachment": &m.WebauthnAuthenticatorAttachment,
+		"webauthnAttestation":             &m.WebauthnAttestation,
+		"cimdUrlAllowlist":                &m.CIMDURLAllowlist,
+		"autoCreateClientSecret":          &m.AutoCreateClientSecret,
 	}
 }
 
@@ -261,6 +283,17 @@ func (r *applicationConfigResource) Schema(_ context.Context, _ resource.SchemaR
 			"ldap_admin_group_name":                  optionalComputedString("LDAP group name granting admin privileges.", false),
 			"ldap_soft_delete_users":                 optionalComputedString("Whether to soft-delete users removed from LDAP (\"true\" or \"false\").", false),
 			"ldap_allow_profile_picture_override":    optionalComputedString("Whether LDAP users can change the profile picture synced from LDAP (\"true\" or \"false\").", false),
+
+			"appearance":                        optionalComputedString("JSON object with the look of Pocket ID, such as its layout, colors, title font, text size and corner radius. Pocket ID uses its defaults for the fields left out.", false),
+			"email_login_codes":                 optionalComputedString("Whether users can sign in with a code sent by email: \"disabled\", \"enabled\", or \"optIn\", which leaves it off until each user turns it on.", false),
+			"email_login_codes_for_admins":      optionalComputedString("Whether admins can also sign in with a code sent by email (\"true\" or \"false\").", false),
+			"device_login_enabled":              optionalComputedString("Whether users can approve a sign-in with the passkey on another device by scanning a QR code or entering a code (\"true\" or \"false\").", false),
+			"webauthn_user_verification":        optionalComputedString("Whether a fingerprint, face or PIN is needed to use a passkey: \"required\" or \"preferred\".", false),
+			"webauthn_allow_synced_passkeys":    optionalComputedString("Whether users can add passkeys that sync between devices, like iCloud Keychain or Google Password Manager (\"true\" or \"false\"). Synced passkeys can't be added while webauthn_attestation isn't \"none\".", false),
+			"webauthn_authenticator_attachment": optionalComputedString("Which authenticators users can register passkeys on: \"any\", \"platform\" for the device itself, or \"cross-platform\" for security keys and phones.", false),
+			"webauthn_attestation":              optionalComputedString("Which authenticators new passkeys must prove to be on: \"none\" for any, \"verified\" for the ones the FIDO Alliance lists, or \"l1\", \"l2\" or \"l3\" for the ones certified at least at that FIDO level.", false),
+			"cimd_url_allowlist":                optionalComputedString("JSON array of URL patterns of the client metadata documents that clients can register with. An empty array turns off Client ID Metadata Documents.", false),
+			"auto_create_client_secret":         optionalComputedString("Whether Pocket ID creates a secret for a new confidential client (\"true\" or \"false\").", false),
 
 			"logo":                    applicationImageAttribute("The application logo."),
 			"dark_logo":               applicationImageAttribute("The application logo in dark mode."),

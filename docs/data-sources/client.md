@@ -66,12 +66,37 @@ output "existing_client_pkce_enabled" {
 
 ### Read-Only
 
+- `access_token_duration_minutes` (Number) Lifetime of the access tokens issued to this client, in minutes.
 - `allowed_user_groups` (Set of String) Set of user group IDs that are allowed to use this client.
+- `backchannel_logout_url` (String) URL Pocket ID sends a logout token to when a user loses access to the client.
 - `callback_urls` (List of String) List of allowed callback URLs for the OIDC client.
+- `claim_mapping_policy_id` (String) ID of the claim mapping policy of this client, empty when it follows the default policy.
+- `client_type` (String) How the client was registered: "standard" for a client an admin created, or "cimd" for a client known by the URL of its Client ID Metadata Document.
+- `device_code_enabled` (Boolean) Whether this client may use the device authorization grant.
+- `disabled` (Boolean) Whether the client is disabled.
+- `federated_identities` (Attributes List) List of federated identities (workload identity federation) allowed to authenticate as this client. (see [below for nested schema](#nestedatt--federated_identities))
+- `has_dark_logo` (Boolean) Whether the client has a dark-mode logo configured.
 - `has_logo` (Boolean) Whether the client has a logo configured.
 - `is_public` (Boolean) Whether this is a public client (no client secret).
 - `launch_url` (String) Optional launch URL associated with the client.
 - `logout_callback_urls` (List of String) List of allowed logout callback URLs for the OIDC client.
 - `name` (String) The display name of the OIDC client.
+- `notes` (String) Notes about the client, which only admins see.
 - `pkce_enabled` (Boolean) Whether PKCE is enabled for this client.
+- `refresh_token_duration_minutes` (Number) Lifetime of the refresh tokens issued to this client, in minutes.
+- `requires_pushed_authorization_requests` (Boolean) Whether this client must send its authorization requests with pushed authorization requests (PAR).
 - `requires_reauthentication` (Boolean) Whether this client requires reauthentication on each authorization.
+- `skip_consent` (Boolean) Whether users sign in to this client without being asked for their consent.
+- `token_signing_alg` (String) Algorithm that signs the tokens this client receives, empty when it follows the algorithm of the instance's default key.
+
+<a id="nestedatt--federated_identities"></a>
+### Nested Schema for `federated_identities`
+
+Read-Only:
+
+- `audience` (String) The expected audience of the federated identity token.
+- `issuer` (String) The issuer of the federated identity token.
+- `jwks` (String) URL of the JWKS used to validate the federated identity token.
+- `public_keys` (List of String) Public keys used to validate the federated identity token, each a JSON Web Key (JWK).
+- `replay_protection` (Boolean) Whether a federated identity token can be used only once.
+- `subject` (String) The expected subject of the federated identity token.

@@ -30,12 +30,19 @@ func TestAccClientDataSources(t *testing.T) {
 					resource.TestCheckResourceAttr("data.pocketid_client.full", "pkce_enabled", "true"),
 					resource.TestCheckResourceAttr("data.pocketid_client.full", "requires_reauthentication", "true"),
 					resource.TestCheckResourceAttr("data.pocketid_client.full", "has_logo", "false"),
+					resource.TestCheckResourceAttr("data.pocketid_client.full", "client_type", "standard"),
+					resource.TestCheckResourceAttr("data.pocketid_client.full", "notes", "Read by the data source"),
+					resource.TestCheckResourceAttr("data.pocketid_client.full", "access_token_duration_minutes", "30"),
+					resource.TestCheckResourceAttr("data.pocketid_client.full", "federated_identities.0.issuer", "https://issuer.example.com"),
+					resource.TestCheckResourceAttr("data.pocketid_client.full", "federated_identities.0.replay_protection", "true"),
+					resource.TestCheckNoResourceAttr("data.pocketid_client.full", "federated_identities.0.subject"),
 					resource.TestCheckTypeSetElemAttrPair("data.pocketid_client.full", "allowed_user_groups.*", "pocketid_group.test", "id"),
 
 					// Settings that aren't set read as null, so they match a resource that leaves them out
 					resource.TestCheckNoResourceAttr("data.pocketid_client.minimal", "logout_callback_urls"),
 					resource.TestCheckNoResourceAttr("data.pocketid_client.minimal", "launch_url"),
 					resource.TestCheckNoResourceAttr("data.pocketid_client.minimal", "allowed_user_groups"),
+					resource.TestCheckNoResourceAttr("data.pocketid_client.minimal", "federated_identities"),
 
 					resource.TestCheckTypeSetElemNestedAttrs("data.pocketid_clients.all", "clients.*", map[string]string{
 						"name":                      rName + "-full",
@@ -43,6 +50,8 @@ func TestAccClientDataSources(t *testing.T) {
 						"is_public":                 "true",
 						"requires_reauthentication": "true",
 						"allowed_user_groups.#":     "1",
+						"notes":                     "Read by the data source",
+						"federated_identities.#":    "1",
 					}),
 					resource.TestCheckTypeSetElemNestedAttrs("data.pocketid_clients.all", "clients.*", map[string]string{
 						"name":      rName + "-minimal",
@@ -69,6 +78,14 @@ resource "pocketid_client" "full" {
   is_public                 = true
   requires_reauthentication = true
   allowed_user_groups       = [pocketid_group.test.id]
+  notes                     = "Read by the data source"
+
+  access_token_duration_minutes = 30
+
+  federated_identities = [{
+    issuer            = "https://issuer.example.com"
+    replay_protection = true
+  }]
 }
 
 resource "pocketid_client" "minimal" {

@@ -40,6 +40,7 @@ type groupModel struct {
 	FriendlyName types.String `tfsdk:"friendly_name"`
 	LdapID       types.String `tfsdk:"ldap_id"`
 	CreatedAt    types.String `tfsdk:"created_at"`
+	CustomClaims types.Map    `tfsdk:"custom_claims"`
 }
 
 // Metadata returns the data source type name.
@@ -77,6 +78,11 @@ func (d *groupsDataSource) Schema(_ context.Context, _ datasource.SchemaRequest,
 						"created_at": schema.StringAttribute{
 							Description: "The creation time of the group in RFC3339 format.",
 							Computed:    true,
+						},
+						"custom_claims": schema.MapAttribute{
+							Description: "Custom claims of the group, as a map of claim name to value.",
+							Computed:    true,
+							ElementType: types.StringType,
 						},
 					},
 				},
@@ -145,6 +151,9 @@ func (d *groupsDataSource) Read(ctx context.Context, req datasource.ReadRequest,
 		if group.CreatedAt != "" {
 			gm.CreatedAt = types.StringValue(group.CreatedAt)
 		}
+		claims, diags := customClaimsMap(ctx, group.CustomClaims)
+		resp.Diagnostics.Append(diags...)
+		gm.CustomClaims = claims
 		data.Groups[i] = gm
 	}
 

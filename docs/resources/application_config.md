@@ -67,9 +67,15 @@ resource "pocketid_application_config" "with_branding" {
 - `allow_own_account_edit` (String) Whether users can edit their own account ("true" or "false").
 - `allow_user_signups` (String) User signup mode: "disabled", "withToken", or "open".
 - `app_name` (String) The name of the application.
+- `appearance` (String) JSON object with the look of Pocket ID, such as its layout, colors, title font, text size and corner radius. Pocket ID uses its defaults for the fields left out.
+- `auto_create_client_secret` (String) Whether Pocket ID creates a secret for a new confidential client ("true" or "false").
 - `background_image` (Attributes) The sign-in page background image. (see [below for nested schema](#nestedatt--background_image))
+- `cimd_url_allowlist` (String) JSON array of URL patterns of the client metadata documents that clients can register with. An empty array turns off Client ID Metadata Documents.
 - `dark_logo` (Attributes) The application logo in dark mode. (see [below for nested schema](#nestedatt--dark_logo))
 - `default_profile_picture` (Attributes) The profile picture of users without their own. (see [below for nested schema](#nestedatt--default_profile_picture))
+- `device_login_enabled` (String) Whether users can approve a sign-in with the passkey on another device by scanning a QR code or entering a code ("true" or "false").
+- `email_login_codes` (String) Whether users can sign in with a code sent by email: "disabled", "enabled", or "optIn", which leaves it off until each user turns it on.
+- `email_login_codes_for_admins` (String) Whether admins can also sign in with a code sent by email ("true" or "false").
 - `email_logo` (Attributes) The logo used in emails. (see [below for nested schema](#nestedatt--email_logo))
 - `email_verification` (String) Email verification mode: "disabled", "optional", or "required". "required" needs require_user_email = "true", emails_verified = "false", and smtp_enabled = "true".
 - `emails_verified` (String) Whether user emails are considered verified ("true" or "false").
@@ -110,6 +116,10 @@ resource "pocketid_application_config" "with_branding" {
 - `smtp_skip_cert_verify` (String) Whether to skip SMTP certificate verification ("true" or "false").
 - `smtp_tls` (String) SMTP TLS mode: "none", "starttls", or "tls".
 - `smtp_user` (String) SMTP authentication user.
+- `webauthn_allow_synced_passkeys` (String) Whether users can add passkeys that sync between devices, like iCloud Keychain or Google Password Manager ("true" or "false"). Synced passkeys can't be added while webauthn_attestation isn't "none".
+- `webauthn_attestation` (String) Which authenticators new passkeys must prove to be on: "none" for any, "verified" for the ones the FIDO Alliance lists, or "l1", "l2" or "l3" for the ones certified at least at that FIDO level.
+- `webauthn_authenticator_attachment` (String) Which authenticators users can register passkeys on: "any", "platform" for the device itself, or "cross-platform" for security keys and phones.
+- `webauthn_user_verification` (String) Whether a fingerprint, face or PIN is needed to use a passkey: "required" or "preferred".
 
 ### Read-Only
 

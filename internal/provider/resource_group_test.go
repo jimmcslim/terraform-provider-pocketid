@@ -53,7 +53,7 @@ func TestAccResourceGroup_basic(t *testing.T) {
 	})
 }
 
-// TestAccResourceGroup_preservesNotes checks that an update leaves the notes, which the provider doesn't manage, unchanged
+// TestAccResourceGroup_preservesNotes checks that an update leaves the notes unchanged when the configuration doesn't set them
 func TestAccResourceGroup_preservesNotes(t *testing.T) {
 	resourceName := "pocketid_group.test"
 	groupName := acctest.RandomWithPrefix("tf-acc-test") + "-notes"
@@ -88,6 +88,72 @@ func TestAccResourceGroup_preservesNotes(t *testing.T) {
 			},
 		},
 	})
+}
+
+// TestAccResourceGroup_notes checks the notes of a group, and that the group data source reads what the list of groups leaves out
+func TestAccResourceGroup_notes(t *testing.T) {
+	resourceName := "pocketid_group.test"
+	dataSourceName := "data.pocketid_group.test"
+	rName := acctest.RandomWithPrefix("tf-acc-test")
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { testAccPreCheck(t) },
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		Steps: []resource.TestStep{
+			{
+				Config: testAccResourceGroupConfig_notes(rName, "First notes"),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(resourceName, "notes", "First notes"),
+					resource.TestCheckResourceAttr(dataSourceName, "notes", "First notes"),
+					resource.TestCheckResourceAttr(dataSourceName, "custom_claims.department", "engineering"),
+					resource.TestCheckTypeSetElemAttrPair(dataSourceName, "users.*", "pocketid_user.test", "id"),
+					resource.TestCheckTypeSetElemAttrPair(dataSourceName, "allowed_clients.*", "pocketid_client.test", "id"),
+				),
+			},
+			{
+				ResourceName:      resourceName,
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+			{
+				Config: testAccResourceGroupConfig_notes(rName, ""),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(resourceName, "notes", ""),
+					resource.TestCheckResourceAttr(dataSourceName, "notes", ""),
+				),
+			},
+		},
+	})
+}
+
+func testAccResourceGroupConfig_notes(name, notes string) string {
+	return fmt.Sprintf(`
+resource "pocketid_group" "test" {
+  name          = %[1]q
+  friendly_name = "Notes Group"
+  notes         = %[2]q
+  custom_claims = {
+    department = "engineering"
+  }
+}
+
+resource "pocketid_user" "test" {
+  username = %[1]q
+  email    = "%[1]s@example.com"
+  groups   = [pocketid_group.test.id]
+}
+
+resource "pocketid_client" "test" {
+  name                = %[1]q
+  callback_urls       = ["https://example.com/callback"]
+  allowed_user_groups = [pocketid_group.test.id]
+}
+
+data "pocketid_group" "test" {
+  name       = pocketid_group.test.name
+  depends_on = [pocketid_user.test, pocketid_client.test]
+}
+`, name, notes)
 }
 
 func TestAccResourceGroup_withSpecialCharacters(t *testing.T) {

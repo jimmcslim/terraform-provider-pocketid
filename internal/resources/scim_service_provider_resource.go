@@ -42,6 +42,7 @@ type scimServiceProviderResourceModel struct {
 	Endpoint       types.String `tfsdk:"endpoint"`
 	Token          types.String `tfsdk:"token"`
 	SkipCertVerify types.Bool   `tfsdk:"skip_cert_verify"`
+	SkipGroups     types.Bool   `tfsdk:"skip_groups"`
 	Disabled       types.Bool   `tfsdk:"disabled"`
 	LastSyncedAt   types.String `tfsdk:"last_synced_at"`
 	CreatedAt      types.String `tfsdk:"created_at"`
@@ -94,6 +95,12 @@ func (r *scimServiceProviderResource) Schema(_ context.Context, _ resource.Schem
 			},
 			"skip_cert_verify": schema.BoolAttribute{
 				Description: "Whether to skip verifying the TLS certificate of the SCIM endpoint.",
+				Optional:    true,
+				Computed:    true,
+				Default:     booldefault.StaticBool(false),
+			},
+			"skip_groups": schema.BoolAttribute{
+				Description: "Whether to sync only users and leave out groups, for a SCIM endpoint that only accepts users.",
 				Optional:    true,
 				Computed:    true,
 				Default:     booldefault.StaticBool(false),
@@ -269,6 +276,7 @@ func scimServiceProviderRequest(plan *scimServiceProviderResourceModel) *client.
 		Token:          plan.Token.ValueString(),
 		ClientID:       plan.ClientID.ValueString(),
 		SkipCertVerify: plan.SkipCertVerify.ValueBool(),
+		SkipGroups:     plan.SkipGroups.ValueBool(),
 		Disabled:       plan.Disabled.ValueBool(),
 	}
 }
@@ -279,6 +287,7 @@ func (r *scimServiceProviderResource) mapToState(model *scimServiceProviderResou
 	model.ID = types.StringValue(provider.ID)
 	model.Endpoint = types.StringValue(provider.Endpoint)
 	model.SkipCertVerify = types.BoolValue(provider.SkipCertVerify)
+	model.SkipGroups = types.BoolValue(provider.SkipGroups)
 	model.Disabled = types.BoolValue(provider.Disabled)
 
 	if !provider.HasToken {

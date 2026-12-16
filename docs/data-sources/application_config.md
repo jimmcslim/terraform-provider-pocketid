@@ -34,6 +34,12 @@ output "ldap_enabled" {
 - `allow_own_account_edit` (String) Whether users can edit their own account.
 - `allow_user_signups` (String) User signup mode.
 - `app_name` (String) The name of the application.
+- `appearance` (String) JSON object with the look of Pocket ID, such as its layout, colors, title font, text size and corner radius.
+- `auto_create_client_secret` (String) Whether Pocket ID creates a secret for a new confidential client.
+- `cimd_url_allowlist` (String) JSON array of URL patterns of the client metadata documents that clients can register with.
+- `device_login_enabled` (String) Whether users can approve a sign-in with the passkey on another device.
+- `email_login_codes` (String) Whether users can sign in with a code sent by email.
+- `email_login_codes_for_admins` (String) Whether admins can also sign in with a code sent by email.
 - `email_verification` (String) Email verification mode.
 - `emails_verified` (String) Whether user emails are considered verified.
 - `home_page_url` (String) URL of the application home page.
@@ -70,3 +76,7 @@ output "ldap_enabled" {
 - `smtp_skip_cert_verify` (String) Whether SMTP certificate verification is skipped.
 - `smtp_tls` (String) SMTP TLS mode.
 - `smtp_user` (String) SMTP authentication user.
+- `webauthn_allow_synced_passkeys` (String) Whether users can add passkeys that sync between devices.
+- `webauthn_attestation` (String) Which authenticators new passkeys must prove to be on.
+- `webauthn_authenticator_attachment` (String) Which authenticators users can register passkeys on.
+- `webauthn_user_verification` (String) Whether a fingerprint, face or PIN is needed to use a passkey.

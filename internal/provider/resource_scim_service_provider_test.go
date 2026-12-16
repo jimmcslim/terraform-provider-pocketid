@@ -35,6 +35,7 @@ func TestAccResourceScimServiceProvider_basic(t *testing.T) {
 					resource.TestCheckResourceAttrSet(resourceName, "created_at"),
 					resource.TestCheckResourceAttr(resourceName, "disabled", "false"),
 					resource.TestCheckResourceAttr(resourceName, "skip_cert_verify", "false"),
+					resource.TestCheckResourceAttr(resourceName, "skip_groups", "false"),
 					testAccCheckScimServiceProviderExists(resourceName),
 				),
 			},
@@ -64,6 +65,7 @@ func TestAccResourceScimServiceProvider_basic(t *testing.T) {
 					resource.TestCheckResourceAttr(resourceName, "token", token+"-2"),
 					resource.TestCheckResourceAttr(resourceName, "disabled", "true"),
 					resource.TestCheckResourceAttr(resourceName, "skip_cert_verify", "true"),
+					resource.TestCheckResourceAttr(resourceName, "skip_groups", "true"),
 				),
 			},
 			// Removing the token from the configuration removes it from Pocket ID
@@ -103,6 +105,7 @@ resource "pocketid_scim_service_provider" "test" {
   token            = %[3]q
   disabled         = %[4]t
   skip_cert_verify = %[4]t
+  skip_groups      = %[4]t
 }
 `, clientName, endpoint, token, disabled)
 }

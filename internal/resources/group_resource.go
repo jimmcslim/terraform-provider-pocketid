@@ -40,6 +40,7 @@ type groupResourceModel struct {
 	Name         types.String `tfsdk:"name"`
 	FriendlyName types.String `tfsdk:"friendly_name"`
 	CustomClaims types.Map    `tfsdk:"custom_claims"`
+	Notes        types.String `tfsdk:"notes"`
 }
 
 // Metadata returns the resource type name.
@@ -73,6 +74,14 @@ func (r *groupResource) Schema(_ context.Context, _ resource.SchemaRequest, resp
 				Required:    true,
 				Validators: []validator.String{
 					stringvalidator.LengthBetween(1, 50),
+				},
+			},
+			"notes": schema.StringAttribute{
+				Description: "Notes about the user group, which only admins see.",
+				Optional:    true,
+				Computed:    true,
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"custom_claims": schema.MapAttribute{
@@ -117,6 +126,7 @@ func (r *groupResource) Create(ctx context.Context, req resource.CreateRequest, 
 	createReq := &client.UserGroupCreateRequest{
 		Name:         plan.Name.ValueString(),
 		FriendlyName: plan.FriendlyName.ValueString(),
+		Notes:        knownStringPointer(plan.Notes),
 	}
 
 	tflog.Debug(ctx, "Creating user group", map[string]any{
@@ -139,6 +149,7 @@ func (r *groupResource) Create(ctx context.Context, req resource.CreateRequest, 
 
 	// Set state values
 	plan.ID = types.StringValue(groupResp.ID)
+	plan.Notes = types.StringValue(groupResp.Notes)
 
 	// Handle custom claims
 	if !plan.CustomClaims.IsNull() && !plan.CustomClaims.IsUnknown() {
@@ -202,6 +213,7 @@ func (r *groupResource) Read(ctx context.Context, req resource.ReadRequest, resp
 	// Update state from API response
 	state.Name = types.StringValue(groupResp.Name)
 	state.FriendlyName = types.StringValue(groupResp.FriendlyName)
+	state.Notes = types.StringValue(groupResp.Notes)
 
 	// Update custom claims
 	claimsMap, claimDiags := customClaimsToState(ctx, groupResp.CustomClaims)
@@ -236,6 +248,7 @@ func (r *groupResource) Update(ctx context.Context, req resource.UpdateRequest, 
 	updateReq := &client.UserGroupCreateRequest{
 		Name:         plan.Name.ValueString(),
 		FriendlyName: plan.FriendlyName.ValueString(),
+		Notes:        knownStringPointer(plan.Notes),
 	}
 
 	tflog.Debug(ctx, "Updating user group", map[string]any{
@@ -244,7 +257,7 @@ func (r *groupResource) Update(ctx context.Context, req resource.UpdateRequest, 
 		"friendlyName": updateReq.FriendlyName,
 	})
 
-	_, err := r.client.UpdateUserGroup(ctx, plan.ID.ValueString(), updateReq)
+	groupResp, err := r.client.UpdateUserGroup(ctx, plan.ID.ValueString(), updateReq)
 	if err != nil {
 		resp.Diagnostics.AddError(
 			"Error updating user group",
@@ -252,6 +265,7 @@ func (r *groupResource) Update(ctx context.Context, req resource.UpdateRequest, 
 		)
 		return
 	}
+	plan.Notes = types.StringValue(groupResp.Notes)
 
 	// Handle custom claims. The API performs a full replace, so any change to the
 	// map (including clearing it) is applied by sending the full desired list.
@@ -320,4 +334,12 @@ func (r *groupResource) Delete(ctx context.Context, req resource.DeleteRequest, 
 func (r *groupResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
 	// Retrieve import ID and set it as the resource ID
 	resource.ImportStatePassthroughID(ctx, path.Root("id"), req, resp)
+}
+
+// knownStringPointer returns nil for a value that is not configured, so the request leaves it out and Pocket ID keeps its current value
+func knownStringPointer(value types.String) *string {
+	if value.IsUnknown() {
+		return nil
+	}
+	return value.ValueStringPointer()
 }

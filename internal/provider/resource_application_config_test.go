@@ -87,6 +87,47 @@ func TestAccResourceApplicationConfig_dataSource(t *testing.T) {
 	})
 }
 
+// TestAccResourceApplicationConfig_jsonSettings checks that the settings holding JSON keep the value they are set to, and resets them to their defaults afterwards
+func TestAccResourceApplicationConfig_jsonSettings(t *testing.T) {
+	resourceName := "pocketid_application_config.test"
+	dataSourceName := "data.pocketid_application_config.test"
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { testAccPreCheck(t) },
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		Steps: []resource.TestStep{
+			{
+				Config: testAccResourceApplicationConfigConfig_jsonSettings(`{ layout = "sidebar", radius = 0.5 }`, `["https://*.example.com/client.json"]`),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(resourceName, "appearance", `{"layout":"sidebar","radius":0.5}`),
+					resource.TestCheckResourceAttr(dataSourceName, "appearance", `{"layout":"sidebar","radius":0.5}`),
+					resource.TestCheckResourceAttr(dataSourceName, "cimd_url_allowlist", `["https://*.example.com/client.json"]`),
+				),
+			},
+			{
+				Config: testAccResourceApplicationConfigConfig_jsonSettings(`{}`, `[]`),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(dataSourceName, "appearance", `{}`),
+					resource.TestCheckResourceAttr(dataSourceName, "cimd_url_allowlist", `[]`),
+				),
+			},
+		},
+	})
+}
+
+func testAccResourceApplicationConfigConfig_jsonSettings(appearance, cimdURLAllowlist string) string {
+	return fmt.Sprintf(`
+resource "pocketid_application_config" "test" {
+  appearance         = jsonencode(%[1]s)
+  cimd_url_allowlist = jsonencode(%[2]s)
+}
+
+data "pocketid_application_config" "test" {
+  depends_on = [pocketid_application_config.test]
+}
+`, appearance, cimdURLAllowlist)
+}
+
 // TestAccResourceApplicationConfig_keepsUnconfiguredSettings checks that creating and updating the resource leave the settings it doesn't configure unchanged
 func TestAccResourceApplicationConfig_keepsUnconfiguredSettings(t *testing.T) {
 	resourceName := "pocketid_application_config.test"
