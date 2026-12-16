@@ -1,3 +1,24 @@
+## v3.1.0
+
+### Features
+
+- add the remaining client settings to the client resource ([\#142](https://github.com/pocket-id/terraform-provider-pocketid/pull/142) by @stonith404)
+- add the pocketid_api and pocketid_api_client_access resources ([\#144](https://github.com/pocket-id/terraform-provider-pocketid/pull/144) by @stonith404)
+- add the properties the API coverage report lists as missing ([46f6cd3](https://github.com/pocket-id/terraform-provider-pocketid/commit/46f6cd3e61c9e01f7ebac8c910e64f00040839c1) by @stonith404)
+- deprecate the pocketid_ldap_sync resource ([4054e77](https://github.com/pocket-id/terraform-provider-pocketid/commit/4054e775a2ca3139f48ddf38ab10c8d351a83684) by @stonith404)
+
+### Documentation
+
+- explain how to install the provider while it is missing from the Terraform Registry ([c5e9c51](https://github.com/pocket-id/terraform-provider-pocketid/commit/c5e9c511dd06fb669176163f9412f32dfcf59fe2) by @stonith404)
+- remove the Terraform Registry notice ([07d0d26](https://github.com/pocket-id/terraform-provider-pocketid/commit/07d0d2656e59df904c59338acace4d427568de6c) by @stonith404)
+
+### Other
+
+- Bump the "all-dependencies" group with 1 update across multiple ecosystems ([\#141](https://github.com/pocket-id/terraform-provider-pocketid/pull/141) by @dependabot\[bot\])
+- report what the provider doesn't cover of the Pocket ID API ([5a2ee52](https://github.com/pocket-id/terraform-provider-pocketid/commit/5a2ee52f43107135fbeb83bba1e5120d76e78ccb) by @stonith404)
+- find the API coverage issue by the login of the Actions bot ([737833b](https://github.com/pocket-id/terraform-provider-pocketid/commit/737833b155ce068532f6d85e412ac17f8c20c161) by @stonith404)
+
+**Full Changelog**: https://github.com/pocket-id/terraform-provider-pocketid/compare/v3.0.0...v3.1.0
 ## v3.0.0
 
 ### Features
