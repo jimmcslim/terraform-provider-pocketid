@@ -195,6 +195,8 @@ func (p *pocketIDProvider) Configure(ctx context.Context, req provider.Configure
 // DataSources defines the data sources implemented in the provider.
 func (p *pocketIDProvider) DataSources(_ context.Context) []func() datasource.DataSource {
 	return []func() datasource.DataSource{
+		datasources.NewAPIDataSource,
+		datasources.NewAPIsDataSource,
 		datasources.NewClientDataSource,
 		datasources.NewClientsDataSource,
 		datasources.NewUserDataSource,
@@ -215,5 +217,7 @@ func (p *pocketIDProvider) Resources(_ context.Context) []func() resource.Resour
 		resources.NewApplicationConfigResource,
 		resources.NewScimServiceProviderResource,
 		resources.NewLdapSyncResource,
+		resources.NewAPIResource,
+		resources.NewAPIClientAccessResource,
 	}
 }

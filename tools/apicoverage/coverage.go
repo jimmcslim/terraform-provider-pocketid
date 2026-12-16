@@ -19,6 +19,37 @@ type mapping struct {
 }
 
 var mappings = map[string]mapping{
+	"pocketid_api": {
+		routes: []string{
+			"POST /api/admin/apis",
+			"PATCH /api/admin/apis/{id}",
+			"DELETE /api/admin/apis/{id}",
+			"PUT /api/admin/apis/{id}/permissions",
+			"PUT /api/admin/apis/{id}/cimd-access",
+		},
+		nested: map[string]string{"PUT /api/admin/apis/{id}/cimd-access": "cimdAccess"},
+		renamed: map[string]string{
+			"cimdAccess.enabled":       "allow_cimd_clients",
+			"cimdAccess.permissionIds": "permissions.allowed_for_cimd_clients",
+		},
+		// The key of a permission is its key in the map of permissions, so it has no attribute of its own
+		unsupported: []string{"permissions.key"},
+	},
+	"pocketid_api_client_access": {
+		routes: []string{
+			"PUT /api/admin/apis/{id}/clients/{clientId}",
+			"DELETE /api/admin/apis/{id}/clients/{clientId}",
+		},
+		// A permission set that is set stands for the access, and holds the keys of the permissions instead of their IDs
+		renamed: map[string]string{
+			"userDelegatedAccess":        "user_delegated_permissions",
+			"userDelegatedPermissionIds": "user_delegated_permissions",
+			"clientAccess":               "client_permissions",
+			"clientPermissionIds":        "client_permissions",
+		},
+		// The API and the client are part of the path
+		providerOnly: []string{"api_id", "client_id"},
+	},
 	"pocketid_application_config": {
 		routes: []string{
 			"PATCH /api/admin/application-configuration",
@@ -85,6 +116,17 @@ var mappings = map[string]mapping{
 			"PATCH /api/admin/scim/service-provider/{id}",
 			"DELETE /api/admin/scim/service-provider/{id}",
 		},
+	},
+	"data.pocketid_api": {
+		// The data source searches the list for an API that is known by its URI, which returns the same properties
+		routes: []string{"GET /api/admin/apis/{id}"},
+		// The key of a permission is its key in the map of permissions, and nothing takes a permission by its id
+		unsupported: []string{"permissions.key", "permissions.id"},
+	},
+	"data.pocketid_apis": {
+		routes:      []string{"GET /api/admin/apis"},
+		renamed:     map[string]string{"data": "apis"},
+		unsupported: []string{"pagination", "data.permissions.key", "data.permissions.id"},
 	},
 	"data.pocketid_application_config": {
 		// Pocket ID returns the settings as a list of key and value pairs, so their names come from the update instead
@@ -199,6 +241,10 @@ var ignoredRoutes = []string{
 	// Group members and allowed clients are managed on the user and the client, and managing them on the group as well would make the two fight
 	"PUT /api/admin/user-groups/{id}/users",
 	"PUT /api/admin/user-groups/{id}/allowed-clients",
+
+	// The access of a client to an API is declared with pocketid_api_client_access, and no other resource takes it as input, so there is nothing to look up
+	"GET /api/admin/api-access/{clientId}/apis",
+	"GET /api/admin/apis/{id}/clients",
 
 	// The claim mapping policy of a client is set with claim_mapping_policy_id, and assigning or listing clients on the policy as well would duplicate it
 	"GET /api/admin/claim-mapping-policies/{id}/clients",
