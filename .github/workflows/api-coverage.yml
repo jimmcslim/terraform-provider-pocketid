@@ -1,0 +1,74 @@
+name: API coverage
+
+on:
+  schedule:
+    - cron: "23 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A manual run that overlaps the scheduled one could otherwise create the issue twice
+concurrency:
+  group: api-coverage
+
+jobs:
+  report:
+    name: Update the API coverage issue
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      issues: write
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Checkout Pocket ID
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: pocket-id/pocket-id
+          path: pocket-id
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+
+      - name: Generate the OpenAPI spec of Pocket ID
+        working-directory: pocket-id/backend
+        env:
+          # Pocket ID can need a newer Go than the provider, which Go downloads itself when it is allowed to
+          GOTOOLCHAIN: auto
+        # The spec doesn't need the frontend, which a fresh checkout hasn't built
+        run: go run -tags exclude_frontend ./cmd/openapi > "$RUNNER_TEMP/openapi.json"
+
+      - name: Generate the report
+        run: go run ./tools/apicoverage < "$RUNNER_TEMP/openapi.json" > "$RUNNER_TEMP/report.md"
+
+      - name: Update the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TITLE: API coverage
+        run: |
+          # The issue is recognised by its title and by being opened by this workflow, so an issue someone else opens with the same title isn't overwritten
+          # A closed issue is replaced by a new one
+          number=$(gh issue list --state open --author app/github-actions --limit 500 --json number,title --jq 'map(select(.title == env.TITLE))[0].number // empty')
+          if [ -z "$number" ]; then
+            # Pin the new issue so it stays at the top of the issue list
+            url=$(gh issue create --title "$TITLE" --body-file "$RUNNER_TEMP/report.md")
+            gh issue pin "$url"
+            exit 0
+          fi
+
+          # Only a changed report is written, so the issue doesn't show a new edit every day
+          # Command substitution drops the trailing newlines, which GitHub doesn't keep the same as the file, and a failed read stops the step because it isn't inside the condition
+          current=$(gh issue view "$number" --json body --jq .body)
+          if [ "$current" != "$(cat "$RUNNER_TEMP/report.md")" ]; then
+            gh issue edit "$number" --body-file "$RUNNER_TEMP/report.md"
+          fi

@@ -5,6 +5,7 @@
 # Binaries for programs and plugins
 terraform-provider-pocketid
 terraform-provider-pocketid_*
+/apicoverage
 *.exe
 *.exe~
 *.dll
