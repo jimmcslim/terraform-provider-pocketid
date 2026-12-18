@@ -67,21 +67,17 @@ signs:
       - ${artifact}
     signature: ${artifact}.sig
     artifacts: checksum
+    stdin: "{{ .Env.PASSPHRASE }}"
 
 changelog:
   disable: true
 
-# The release workflow creates the draft with the changelog and publishes it after the build
+# Fork releases (-wo.N tags) are published straight from the tag push by release-fork.yml
 release:
   github:
-    owner: pocket-id
+    owner: jimmcslim
     name: terraform-provider-pocketid
   extra_files:
     - glob: terraform-registry-manifest.json
       name_template: "{{ .ProjectName }}_{{ .Version }}_manifest.json"
-  draft: true
-  use_existing_draft: true
-  replace_existing_draft: false
-  replace_existing_artifacts: true
-  mode: keep-existing
   name_template: "{{ .Tag }}"
