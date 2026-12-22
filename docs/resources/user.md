@@ -28,7 +28,7 @@ resource "pocketid_user" "full_example" {
   email          = "jane.smith@example.com"
   first_name     = "Jane"
   last_name      = "Smith"
-  locale         = "en-US"
+  locale         = "en"
   is_admin       = false
   disabled       = false
   email_verified = true
