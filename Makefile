@@ -228,7 +228,7 @@ setup-hooks: ## Set up git hooks
 .PHONY: docker-test
 docker-test: ## Run tests in Docker container
 	@echo "$(GREEN)Running tests in Docker...$(NC)"
-	@docker run --rm -v $(PWD):/workspace -w /workspace golang:1.21 make test
+	@docker run --rm -v $(PWD):/workspace -w /workspace golang:1.27 make test
 
 .PHONY: test-env-start
 test-env-start: ## Start Pocket ID test environment
