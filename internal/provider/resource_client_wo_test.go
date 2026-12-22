@@ -7,6 +7,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"regexp"
 	"testing"
@@ -30,7 +31,7 @@ func TestAccResourceClient_secretWriteOnly(t *testing.T) {
 	var clientID, secretID string
 	captureSecretID := resource.TestCheckResourceAttrWith(resourceName, "client_secret_id", func(v string) error {
 		if v == "" {
-			return fmt.Errorf("client_secret_id is empty")
+			return errors.New("client_secret_id is empty")
 		}
 		secretID = v
 		return nil
@@ -46,7 +47,7 @@ func TestAccResourceClient_secretWriteOnly(t *testing.T) {
 			captureSecretID,
 			func(*terraform.State) error {
 				if secretID == previous {
-					return fmt.Errorf("client_secret_id did not change")
+					return errors.New("client_secret_id did not change")
 				}
 				if err := checkClientSecretCount(clientID, 1); err != nil {
 					return err
@@ -185,7 +186,7 @@ func (c stateExcludesCheck) CheckState(_ context.Context, req statecheck.CheckSt
 	}
 	for _, v := range c.values {
 		if bytes.Contains(raw, []byte(v)) {
-			resp.Error = fmt.Errorf("state contains a client secret value")
+			resp.Error = errors.New("state contains a client secret value")
 			return
 		}
 	}

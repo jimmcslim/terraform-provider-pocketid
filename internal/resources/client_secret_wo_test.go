@@ -59,7 +59,7 @@ func TestConfiguredClientSecret(t *testing.T) {
 		ClientSecretWO: types.StringNull(),
 	}))
 
-	assert.Equal(t, "", configuredClientSecret(&clientResourceModel{
+	assert.Empty(t, configuredClientSecret(&clientResourceModel{
 		ClientSecret:   types.StringNull(),
 		ClientSecretWO: types.StringNull(),
 	}))
