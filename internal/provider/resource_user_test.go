@@ -358,17 +358,17 @@ func TestAccResourceUser_withLocale(t *testing.T) {
 		Steps: []resource.TestStep{
 			// Create user with locale
 			{
-				Config: testAccResourceUserConfig_withLocale("locale-user", "locale@example.com", "fr-FR"),
+				Config: testAccResourceUserConfig_withLocale("locale-user", "locale@example.com", "fr"),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr(resourceName, "username", "locale-user"),
-					resource.TestCheckResourceAttr(resourceName, "locale", "fr-FR"),
+					resource.TestCheckResourceAttr(resourceName, "locale", "fr"),
 				),
 			},
 			// Update locale
 			{
-				Config: testAccResourceUserConfig_withLocale("locale-user", "locale@example.com", "en-US"),
+				Config: testAccResourceUserConfig_withLocale("locale-user", "locale@example.com", "en"),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					resource.TestCheckResourceAttr(resourceName, "locale", "en-US"),
+					resource.TestCheckResourceAttr(resourceName, "locale", "en"),
 				),
 			},
 			// Removing the names and locale from the configuration clears them in Pocket ID
