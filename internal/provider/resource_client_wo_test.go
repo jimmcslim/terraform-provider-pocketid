@@ -134,7 +134,7 @@ func TestAccResourceClient_secretWriteOnlyConflicts(t *testing.T) {
   client_secret_wo         = "wo-conflict-0123456789abcdef"
   client_secret_wo_version = 1
 `,
-			errMsg: "cannot be set together with client_secret",
+			errMsg: `cannot\s+be\s+specified\s+when`,
 		},
 		"public client": {
 			attrs: `
@@ -144,11 +144,17 @@ func TestAccResourceClient_secretWriteOnlyConflicts(t *testing.T) {
 `,
 			errMsg: "can only be set for confidential clients",
 		},
+		"secret without version": {
+			attrs: `
+  client_secret_wo = "wo-conflict-0123456789abcdef"
+`,
+			errMsg: `must\s+be\s+specified\s+when`,
+		},
 		"version without secret": {
 			attrs: `
   client_secret_wo_version = 1
 `,
-			errMsg: "requires client_secret_wo",
+			errMsg: `must\s+be\s+specified\s+when`,
 		},
 	}
 

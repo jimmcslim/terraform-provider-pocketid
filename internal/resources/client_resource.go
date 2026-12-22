@@ -215,22 +215,15 @@ func (r *clientResource) Schema(_ context.Context, _ resource.SchemaRequest, res
 				Optional:  true,
 				Sensitive: true,
 				WriteOnly: true,
-				Validators: []validator.String{
+				Validators: append(writeOnlyValidators("client_secret"),
 					stringvalidator.LengthAtLeast(16), // Matches the API binding (min=16)
 					stringvalidator.RegexMatches(
 						regexp.MustCompile(`^[\x20-\x7E]+$`),
 						"Client secret must contain only printable ASCII characters",
 					),
-				},
+				),
 			},
-			"client_secret_wo_version": schema.Int64Attribute{
-				Description: "Version of client_secret_wo. Because a write-only value is not stored, " +
-					"changing this number is the only way to replace the secret with a new value. Requires client_secret_wo.",
-				Optional: true,
-				Validators: []validator.Int64{
-					int64validator.AtLeast(0),
-				},
-			},
+			"client_secret_wo_version": writeOnlyVersionAttribute("client_secret"),
 			"client_secret_id": schema.StringAttribute{
 				Description: "Identifier of the client secret currently tracked by Terraform, used to revoke the " +
 					"previous secret when client_secret is rotated.",
@@ -503,22 +496,6 @@ func (r *clientResource) ValidateConfig(ctx context.Context, req resource.Valida
 			path.Root("client_secret_wo"),
 			"Invalid client secret configuration",
 			"client_secret_wo can only be set for confidential clients. Set is_public = false to use a custom client secret.",
-		)
-	}
-
-	if !config.ClientSecretWO.IsNull() && !config.ClientSecret.IsNull() {
-		resp.Diagnostics.AddAttributeError(
-			path.Root("client_secret_wo"),
-			"Conflicting client secret configuration",
-			"client_secret_wo cannot be set together with client_secret.",
-		)
-	}
-
-	if !config.ClientSecretWOVersion.IsNull() && config.ClientSecretWO.IsNull() {
-		resp.Diagnostics.AddAttributeError(
-			path.Root("client_secret_wo_version"),
-			"Invalid client secret configuration",
-			"client_secret_wo_version requires client_secret_wo to be set.",
 		)
 	}
 }
